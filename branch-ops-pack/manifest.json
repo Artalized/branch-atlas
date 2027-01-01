@@ -1,0 +1,6 @@
+{
+  "name": "branch-ops",
+  "description": "Serves a repository's branch graph to Branch Atlas, and integrates or updates branches as supervised pipelines.",
+  "version": "0.1.0",
+  "supported_artalized_version": ">=0.1.0, <1.0.0"
+}

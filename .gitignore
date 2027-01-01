@@ -1,0 +1,7 @@
+# Python bytecode caches, produced whenever a pack handler imports its adapter.
+__pycache__/
+*.py[cod]
+
+# Packages made by tool/package_app.py.
+/dist/
+/.temp/

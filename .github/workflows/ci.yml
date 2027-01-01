@@ -1,0 +1,56 @@
+name: CI
+
+# The checks of tool/check.sh, on every pull request and on every push to main, on GitHub's free
+# standard runners.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks
+    # A private copy of this repository has no free runners.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install bubblewrap, the sandbox that pipeline steps run in
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          # Ubuntu 24.04 blocks the user namespaces that bubblewrap needs.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      # The version that the goldens were drawn with: change the two together.
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: "3.50.4"
+          channel: stable
+          cache: false
+
+      - name: Run the checks
+        run: tool/check.sh
+
+  dco:
+    name: DCO
+    if: github.event_name == 'pull_request' && !github.event.repository.private
+    permissions:
+      contents: read
+    uses: Artalized/ci-workflows/.github/workflows/dco.yml@2bcec44f5bdb6701e0e9efe1c4d29fdbb9cdc918 # v1

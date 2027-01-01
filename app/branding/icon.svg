@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Branch Atlas</title>
+  <desc>A trunk with one branch leaving it. The artwork stays inside the central 80% circle, so the same image serves as the maskable icon.</desc>
+  <rect width="1024" height="1024" fill="#0E1014"/>
+  <path d="M 392 290 L 392 734" fill="none" stroke="#DBCB9F" stroke-width="56"/>
+  <path d="M 392 620 C 392 500 652 560 652 400" fill="none" stroke="#DBCB9F" stroke-width="56"/>
+  <circle cx="392" cy="276" r="76" fill="#DBCB9F"/>
+  <circle cx="392" cy="748" r="76" fill="#DBCB9F"/>
+  <circle cx="652" cy="376" r="76" fill="#DBCB9F"/>
+</svg>

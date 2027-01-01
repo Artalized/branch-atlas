@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android blocks cleartext traffic by default, which would refuse the plaintext
+  loopback endpoint the local development server serves and the integration run
+  reaches through `adb reverse`. This permits cleartext for loopback only,
+  mirroring the client's own endpoint policy (endpoint_policy.dart): plaintext
+  ws:// against a loopback host, TLS for every remote one. It lives in the debug
+  source set, so no release build carries it.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

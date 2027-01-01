@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    {
+      "name": "branch-graph",
+      "kind": "query",
+      "description": "Return the workspace repository's normalized branch graph: one record per local branch carrying its derived type, parent and merge strategy alongside its ahead and behind counts.",
+      "handler": {
+        "type": "script",
+        "path": "scripts/branch-graph.py"
+      }
+    },
+    {
+      "name": "commits",
+      "kind": "query",
+      "description": "Return the commits a branch would bring on integration, flagging those already present on its parent. Takes params.branchId.",
+      "handler": {
+        "type": "script",
+        "path": "scripts/commits.py"
+      }
+    },
+    {
+      "name": "config",
+      "kind": "query",
+      "description": "Return the topology configuration the client renders with: the repository label, root trunk, merge-strategy labels, the declarative branch-type table and the fallback type.",
+      "handler": {
+        "type": "script",
+        "path": "scripts/config.py"
+      }
+    },
+    {
+      "name": "branch-graph-live",
+      "kind": "subscribe",
+      "description": "Stream the normalized branch graph, refreshed whenever the workspace repository's git refs change. Every frame is a full result; there is no incremental delta.",
+      "handler": {
+        "type": "script",
+        "path": "scripts/branch-graph.py"
+      },
+      "watch": {
+        "type": "git.refs"
+      }
+    }
+  ]
+}

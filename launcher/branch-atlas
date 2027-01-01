@@ -1,0 +1,64 @@
+#!/bin/sh
+# Copyright 2026 Dennis Logghe
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# Start Branch Atlas for the git repository in the current directory.
+#
+#   branch-atlas           set up what is missing and open the desktop app
+#   branch-atlas phone     show the code that connects the Android app
+#
+# Artalized is the only requirement: this runs on the Python that came with it.
+
+set -eu
+
+here="$(dirname "$(readlink -f "$0")")"
+
+# Print the directory of the Artalized behind the command "$1", if it is complete:
+# a development environment often has the command, but not all that it needs.
+complete_bin() {
+    [ -x "$1" ] || return 1
+    found="$(dirname "$(readlink -f "$1")")"
+    "$found/python" -c "import cryptography, segno, websockets" 2>/dev/null || return 1
+    printf '%s\n' "$found"
+}
+
+# The Artalized of an active virtual environment comes last. The server and the
+# phone connection keep running after it is gone.
+find_bin() {
+    venv_bin="${VIRTUAL_ENV:-/nonexistent}/bin"
+    old_ifs="$IFS"
+    IFS=:
+    for directory in $PATH "$HOME/.local/bin"; do
+        [ "$directory" = "$venv_bin" ] && continue
+        complete_bin "$directory/artalized" && IFS="$old_ifs" && return 0
+    done
+    IFS="$old_ifs"
+    complete_bin "$venv_bin/artalized"
+}
+
+if ! bin="$(find_bin)"; then
+    if command -v artalized >/dev/null || [ -x "$HOME/.local/bin/artalized" ]; then
+        echo "Branch Atlas found Artalized, but parts of it are missing. Reinstall it, then run this again:" >&2
+        echo "    uv tool install --reinstall artalized" >&2
+    else
+        echo "Branch Atlas needs Artalized. Install it, then run this again:" >&2
+        echo "    uv tool install artalized" >&2
+    fi
+    exit 1
+fi
+PATH="$bin:$PATH"
+export PATH
+# In a package this file is one level up from the others, in a checkout next to them.
+[ -f "$here/branch_atlas.py" ] || here="$here/launcher"
+exec "$bin/python" "$here/branch_atlas.py" "$@"

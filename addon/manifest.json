@@ -1,0 +1,41 @@
+{
+  "manifest_version": 1,
+  "addon": "branch-atlas",
+  "name": "Branch Atlas",
+  "version": "0.1.0",
+  "description": "Git branch overview and integration control",
+  "homepage": "https://github.com/Artalized/branch-atlas",
+  "api_major": 1,
+  "capabilities": [
+    {
+      "capability": "read",
+      "scope": "*"
+    },
+    {
+      "capability": "trigger",
+      "scope": "*"
+    },
+    {
+      "capability": "write",
+      "scope": "*"
+    }
+  ],
+  "pack_dependencies": [
+    {
+      "capability": "branch-graph",
+      "kind": "query"
+    },
+    {
+      "capability": "commits",
+      "kind": "query"
+    },
+    {
+      "capability": "config",
+      "kind": "query"
+    },
+    {
+      "capability": "branch-graph-live",
+      "kind": "subscribe"
+    }
+  ]
+}
