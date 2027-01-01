@@ -46,6 +46,9 @@ PACK = "branch-ops"
 DESKTOP = "branch-atlas"
 PHONE = "branch-atlas-phone"
 DEFAULT_ENDPOINT = "ws://127.0.0.1:8765"
+# Where the pack's scripts find python3: the PATH that Artalized gives a sandboxed step. The PATH of
+# this launcher starts with the Python of Artalized, which those steps do not see.
+SYSTEM_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 SERVER_START_SECONDS = 40
 
 CONSENT = """\
@@ -306,6 +309,11 @@ def confirm(repository: Path, assume_yes: bool) -> None:
 def set_up(assume_yes: bool) -> str:
     """Bring the server, the project and the pack in order; return the project id."""
     repository = find_repository()
+    if shutil.which("python3", path=SYSTEM_PATH) is None:
+        raise SetupError(
+            "Branch Atlas needs python3, which is not installed.\n"
+            "On Ubuntu and Debian: sudo apt install python3"
+        )
     confirm(repository, assume_yes)
     ensure_server()
     project = ensure_project(repository)

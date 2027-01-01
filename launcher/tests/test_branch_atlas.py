@@ -17,6 +17,7 @@
 import subprocess
 
 import branch_atlas
+import pytest
 
 
 def git(*arguments):
@@ -81,6 +82,18 @@ def test_only_libraries_that_the_app_misses_are_reported(tmp_path, monkeypatch):
     ldd.chmod(0o755)
     monkeypatch.setenv("PATH", str(ldd.parent), prepend=":")
     assert branch_atlas.missing_libraries(app) == ["libsecret-1.so.0"]
+
+
+def test_a_missing_python_is_explained_before_anything_is_set_up(tmp_path, monkeypatch):
+    monkeypatch.setattr(branch_atlas, "find_repository", lambda: tmp_path)
+    monkeypatch.setattr(branch_atlas, "confirm", lambda *_: pytest.fail("asked to set up"))
+    of_artalized = tmp_path / "artalized/bin"
+    of_artalized.mkdir(parents=True)
+    (of_artalized / "python3").touch(mode=0o755)
+    monkeypatch.setenv("PATH", str(of_artalized))
+    monkeypatch.setattr(branch_atlas, "SYSTEM_PATH", str(tmp_path / "system"))
+    with pytest.raises(branch_atlas.SetupError, match="sudo apt install python3"):
+        branch_atlas.set_up(assume_yes=True)
 
 
 def test_the_pack_gets_its_permission_before_the_user_signs_in(tmp_path, monkeypatch, capsys):

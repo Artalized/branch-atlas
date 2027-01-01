@@ -201,6 +201,33 @@ void main() {
     controller.dispose();
   });
 
+  testWidgets('a finished result is readable whole', (tester) async {
+    final controller = RunActivityController();
+    await tester.pumpWidget(_harness(controller));
+
+    controller.onNodeRunState('t-login', 'run-1', PipelineKind.cleanUp,
+        _nodeRun('nr-delete', NodeRunStatus.running, nodeName: 'delete'));
+    controller.onNodeOutput(
+        't-login',
+        'run-1',
+        PipelineKind.cleanUp,
+        _chunk('nr-delete', 0,
+            'Deleted feature/a-rather-long-name. To bring it back: '
+            'git branch feature/a-rather-long-name 350cf9b'));
+    controller.onNodeRunState('t-login', 'run-1', PipelineKind.cleanUp,
+        _nodeRun('nr-delete', NodeRunStatus.completed, nodeName: 'delete'));
+    await tester.pump();
+
+    final list = find.byType(ListView);
+    final position = tester
+        .state<ScrollableState>(
+            find.descendant(of: list, matching: find.byType(Scrollable)))
+        .position;
+    expect(position.maxScrollExtent, 0);
+
+    controller.dispose();
+  });
+
   testWidgets('a node run card keeps its own scroll state across a rebuild',
       (tester) async {
     final controller = RunActivityController();

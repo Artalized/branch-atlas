@@ -376,6 +376,11 @@ void main() {
     await open();
     expect(find.byType(AtlasScreen), findsOneWidget);
     expect(server.certificates.last, certificate);
+
+    server.reachable = false;
+    server.socket.drop();
+    await settle(tester);
+    expect(find.textContaining('scan the new code'), findsOneWidget);
     await stop(tester);
   }, variant: android);
 

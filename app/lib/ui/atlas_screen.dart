@@ -605,53 +605,77 @@ class _AtlasScreenState extends State<AtlasScreen> {
         final wide = width >= _wideBreakpoint;
         final hasSidebar = width >= AppBreakpointWidths.expandedMin;
         _adaptLayout(narrow: !wide);
-        return Scaffold(
-          key: _scaffold,
-          // It would take the drags that start at the edge of the graph.
-          drawerEnableOpenDragGesture: false,
-          drawer: hasSidebar
-              ? null
-              : Drawer(
-                  shape: const RoundedRectangleBorder(),
-                  backgroundColor: _colors.surface,
-                  child: SafeArea(child: _sidebar()),
-                ),
-          body: Column(
-            children: [
-              Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (hasSidebar)
-                      Container(
-                        width: AppSpacing.sidebarWidth,
-                        foregroundDecoration: BoxDecoration(
-                          border:
-                              Border(right: BorderSide(color: _colors.line)),
+        return PopScope(
+          canPop: _selectedId == null,
+          onPopInvokedWithResult: _onBack,
+          child: Scaffold(
+            key: _scaffold,
+            // It would take the drags that start at the edge of the graph.
+            drawerEnableOpenDragGesture: false,
+            drawer: hasSidebar
+                ? null
+                : Drawer(
+                    shape: const RoundedRectangleBorder(),
+                    backgroundColor: _colors.surface,
+                    child: SafeArea(child: _sidebar()),
+                  ),
+            body: Column(
+              children: [
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (hasSidebar)
+                        Container(
+                          width: AppSpacing.sidebarWidth,
+                          foregroundDecoration: BoxDecoration(
+                            border:
+                                Border(right: BorderSide(color: _colors.line)),
+                          ),
+                          child: _sidebar(),
                         ),
-                        child: _sidebar(),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            _toolbar(hasSidebar),
+                            Expanded(child: wide ? _panes() : _stackedPanes()),
+                          ],
+                        ),
                       ),
-                    Expanded(
-                      child: Column(
-                        children: [
-                          _toolbar(hasSidebar),
-                          Expanded(child: wide ? _panes() : _stackedPanes()),
-                        ],
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              AtlasStatusBar(
-                serverUrl: widget.serverUrl,
-                branchCount: _truth.length,
-                runActivity: widget.runActivity,
-              ),
-            ],
+                AtlasStatusBar(
+                  serverUrl: widget.serverUrl,
+                  branchCount: _truth.length,
+                  runActivity: widget.runActivity,
+                ),
+              ],
+            ),
           ),
         );
       },
     );
+  }
+
+  /// Back closes what lies over the graph before it leaves the app.
+  void _onBack(bool didPop, Object? result) {
+    if (didPop) {
+      return;
+    }
+    final scaffold = _scaffold.currentState;
+    if (scaffold?.isDrawerOpen ?? false) {
+      scaffold!.closeDrawer();
+    } else {
+      _deselect();
+    }
+  }
+
+  void _deselect() {
+    _selectedId = null;
+    _syncNodeViews();
+    _notifyModel();
+    setState(() {}); // ancestry edges repaint
   }
 
   Widget _panes() => Row(
@@ -1182,12 +1206,7 @@ class _AtlasScreenState extends State<AtlasScreen> {
           busy: id != null && _isBusy(id),
           onIntegrate: () => _runAction('integrate', [id!]),
           onUpdate: () => _runAction('update', [id!]),
-          onClose: () {
-            _selectedId = null;
-            _syncNodeViews();
-            _notifyModel();
-            setState(() {}); // deselect: ancestry edges repaint
-          },
+          onClose: _deselect,
         );
       },
     );
