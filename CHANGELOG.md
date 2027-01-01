@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+- `branch-atlas` says so when `python3` is missing, instead of an app that cannot show the project
+- Android: Back closes the branch panel first, instead of leaving the app
+- Android: after the computer disconnected the phone, the app says that it needs a new code
+- The result of a finished run is readable whole, such as the command that brings a branch back
+- "Cancel" is readable in the light theme
+
 ## 0.1.0
 
 The first release, for Linux.

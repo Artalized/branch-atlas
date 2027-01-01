@@ -188,6 +188,11 @@ ThemeData buildAtlasTheme(Brightness brightness) {
             focusSide.resolve(states) ?? BorderSide(color: ramp.lineStrong)),
       ),
     ),
+    textButtonTheme: TextButtonThemeData(
+      // The plain accent is too pale for text on a light surface.
+      style: TextButton.styleFrom(foregroundColor: ramp.accentText)
+          .copyWith(overlayColor: overlay, side: focusSide),
+    ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
         foregroundColor: ramp.textMuted,

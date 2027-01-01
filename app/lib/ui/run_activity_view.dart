@@ -290,18 +290,25 @@ class _NodeCardState extends State<_NodeCard> {
 class _OutputTail extends StatelessWidget {
   const _OutputTail({required this.node, required this.scroll});
 
+  static const double _runningHeight = 92;
+
+  /// Room for a result to read whole, such as how to bring a branch back.
+  static const double _finishedHeight = 200;
+
   final RunNodeView node;
   final ScrollController scroll;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.tokens.colors;
+    final running = node.status == NodeRunStatus.running;
     final chunks = node.tail.chunks;
     final showMarker = node.tail.isTruncated;
     final itemCount = chunks.length + (showMarker ? 1 : 0);
     return Container(
       margin: const EdgeInsets.only(top: AppSpacing.xs),
-      constraints: const BoxConstraints(maxHeight: 92),
+      constraints:
+          BoxConstraints(maxHeight: running ? _runningHeight : _finishedHeight),
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: colors.canvas,

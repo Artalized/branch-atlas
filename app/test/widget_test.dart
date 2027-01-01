@@ -256,6 +256,21 @@ void main() {
     await tester.pump();
     expect(find.byType(InspectorPanel), findsOneWidget);
 
+    // Back closes an open drawer, then the inspector, and only then the app.
+    tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(Drawer), findsNothing);
+    expect(find.byType(InspectorPanel), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.byType(InspectorPanel), findsNothing);
+    final route = ModalRoute.of(tester.element(find.byType(AtlasScreen)))!;
+    expect(route.popDisposition, RoutePopDisposition.bubble);
+
     await tester.pumpWidget(const SizedBox());
   });
 

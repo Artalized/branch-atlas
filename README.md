@@ -21,7 +21,7 @@ review.
 
    ```bash
    cd my-project
-   ~/Downloads/branch_atlas-0.1.0+2-linux-x64/branch-atlas
+   ~/Downloads/branch_atlas-0.1.1+3-linux-x64/branch-atlas
    ```
 
 It asks once whether it may set itself up, then opens the app. After that, `branch-atlas` works in

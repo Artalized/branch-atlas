@@ -312,7 +312,10 @@ String connectionFailureText(
           'Branch-Ops pack is installed in it.';
     case ReconnectAbandonedException():
       return 'The connection to ${values.serverUrl} was lost. Connect again '
-          'when the server is reachable.';
+          'when the server is reachable.'
+          '${values.certificate.isEmpty ? '' : ' If the phone was disconnected '
+              'on the computer, run `branch-atlas phone` there and scan the '
+              'new code.'}';
     case Error():
       return 'The server sent an answer that this app does not understand.';
     default:
